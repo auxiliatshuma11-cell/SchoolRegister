@@ -23,6 +23,13 @@ An offline Windows desktop application built with Python, PySide6 and SQLite.
 4. The first run creates a virtual environment and installs PySide6.
 5. The app creates school_register.db in this folder.
 
+## Vercel
+
+This application is a PySide6 desktop program and cannot be hosted directly
+on Vercel. The repository includes a small `index.html` page so Vercel serves
+a valid root page instead of a 404. A browser version requires rebuilding the
+user interface and database access for a web framework.
+
 ## Important notes
 
 - Back up school_register.db before changing application files.
