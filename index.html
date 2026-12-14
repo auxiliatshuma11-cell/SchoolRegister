@@ -1,58 +1,507 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>School Register Management System</title>
-    <style>
-      :root {
-        color: #17324d;
-        background: #f4f7fb;
-        font-family: Inter, Arial, sans-serif;
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Register Management System</title>
+  <style>
+    :root {
+      --navy: #174a8b;
+      --blue: #205ba7;
+      --ink: #25364a;
+      --muted: #66788a;
+      --line: #dfe6ef;
+      --surface: #ffffff;
+      --background: #f4f7fb;
+      --green: #237a32;
+      --green-bg: #e5f4e8;
+      --red: #b42318;
+      --red-bg: #fdebea;
+      --yellow: #9a6700;
+      --yellow-bg: #fff3d6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    .app { width: min(1200px, calc(100% - 32px)); margin: 24px auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .topbar h1 { margin: 0; color: var(--navy); font-size: 24px; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); }
+    .github-link {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 9px 12px;
+      border-radius: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      background: #eaf0f7;
+      color: #526477;
+      border-radius: 8px 8px 0 0;
+      padding: 11px 18px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--surface); color: var(--navy); font-weight: 700; }
+    .panel {
+      display: none;
+      min-height: 620px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0 10px 10px 10px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(23,74,139,.06);
+    }
+    .panel.active { display: block; }
+    .panel-heading { margin: 0 0 18px; color: var(--navy); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    input, select {
+      min-height: 38px;
+      width: 100%;
+      border: 1px solid #cbd7e6;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 9px;
+    }
+    input:focus, select:focus { outline: 2px solid #9fc1e8; border-color: var(--blue); }
+    button {
+      min-height: 38px;
+      border: 1px solid var(--navy);
+      border-radius: 7px;
+      background: var(--navy);
+      color: white;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--blue); }
+    button.secondary { background: var(--surface); color: var(--navy); }
+    button.danger { background: #a93b32; border-color: #a93b32; }
+    .toolbar { margin: 16px 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    th {
+      background: #eaf0f7;
+      color: var(--navy);
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #edf1f5; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.present { background: var(--green-bg); }
+    tbody tr.absent { background: var(--red-bg); }
+    tbody tr.late { background: var(--yellow-bg); }
+    tbody tr.excused { background: #edf1f7; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafbfd;
+    }
+    .metric strong { display: block; margin-top: 4px; font-size: 22px; }
+    .metric.present strong { color: var(--green); }
+    .metric.absent strong { color: var(--red); }
+    .metric.late strong { color: var(--yellow); }
+    .empty { text-align: center; color: var(--muted); padding: 30px; }
+    .notice { color: var(--muted); margin: 10px 0 0; }
+    @media (max-width: 760px) {
+      .app { width: min(100% - 20px, 1200px); margin-top: 12px; }
+      .topbar { align-items: flex-start; }
+      .topbar h1 { font-size: 19px; }
+      .github-link { display: none; }
+      .panel { padding: 16px; min-height: 560px; }
+      .grid, .grid-3 { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>School Register Management System</h1>
+        <p>Browser demonstration - data is stored on this device</p>
+      </div>
+      <a class="github-link" href="https://github.com/auxiliatshuma11-cell/SchoolRegister">View GitHub</a>
+    </header>
+
+    <nav class="tabs" aria-label="Application sections">
+      <button class="tab active" data-tab="learners">Learners</button>
+      <button class="tab" data-tab="attendance">Daily Attendance</button>
+      <button class="tab" data-tab="reports">Reports</button>
+      <button class="tab" data-tab="roll">School Roll</button>
+    </nav>
+
+    <section class="panel active" id="learners">
+      <h2 class="panel-heading">Learner Management</h2>
+      <form id="learnerForm" class="grid">
+        <input type="hidden" id="learnerId">
+        <div class="field"><label>Admission number</label><input id="admission" required></div>
+        <div class="field"><label>Full name</label><input id="learnerName" required></div>
+        <div class="field"><label>Class</label><input id="learnerClass" required placeholder="e.g. Grade 5"></div>
+        <div class="field"><label>Gender</label><select id="gender"><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+        <div class="row">
+          <button type="submit" id="learnerSubmit">Register Learner</button>
+          <button type="button" class="secondary" id="learnerCancel" hidden>Cancel Edit</button>
+        </div>
+      </form>
+      <div class="row toolbar">
+        <div class="field" style="flex:1;min-width:220px"><label>Search</label><input id="learnerSearch" placeholder="Name, admission number or class"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Admission No.</th><th>Full Name</th><th>Class</th><th>Gender</th><th>Actions</th></tr></thead>
+          <tbody id="learnerRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="attendance">
+      <h2 class="panel-heading">Daily Attendance Register</h2>
+      <div class="row">
+        <div class="field"><label>Class</label><select id="attendanceClass"></select></div>
+        <div class="field"><label>Date</label><input id="attendanceDate" type="date"></div>
+        <div class="field"><label>Show</label><select id="statusFilter"><option>All</option><option>Present</option><option>Absent</option><option>Late</option><option>Excused</option><option>Unmarked</option></select></div>
+        <button id="markAllPresent" class="secondary">Mark all Present</button>
+        <button id="saveAttendance">Save Attendance</button>
+      </div>
+      <div class="summary" id="attendanceSummary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Admission No.</th><th>Full Name</th><th>Status</th></tr></thead>
+          <tbody id="attendanceRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="reports">
+      <h2 class="panel-heading">Attendance Reports</h2>
+      <div class="row">
+        <div class="field"><label>Class</label><select id="reportClass"></select></div>
+        <div class="field"><label>From</label><input id="reportStart" type="date"></div>
+        <div class="field"><label>To</label><input id="reportEnd" type="date"></div>
+        <button id="exportReport" class="secondary">Export CSV</button>
+      </div>
+      <div class="summary" id="reportSummary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Admission No.</th><th>Full Name</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Marked Days</th><th>Attendance %</th></tr></thead>
+          <tbody id="reportRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="roll">
+      <h2 class="panel-heading">School Roll</h2>
+      <div class="grid grid-3">
+        <div class="field"><label>Class</label><select id="rollClass"></select></div>
+        <div class="field"><label>Term</label><select id="rollTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option><option>Full Year</option></select></div>
+        <div class="field"><label>Year</label><input id="rollYear" type="number" min="2000" max="2100"></div>
+        <div class="field"><label>Opening roll</label><input id="openingRoll" type="number" min="0" value="0"></div>
+        <button id="saveOpening" style="align-self:end">Save Opening Roll</button>
+      </div>
+      <div class="summary" id="rollSummary"></div>
+      <h3>Record movement</h3>
+      <div class="row">
+        <div class="field"><label>Type</label><select id="movementType"><option>Admission</option><option>Withdrawal</option></select></div>
+        <div class="field"><label>Date</label><input id="movementDate" type="date"></div>
+        <div class="field" style="flex:1"><label>Learner name</label><input id="movementName"></div>
+        <button id="recordMovement">Record Movement</button>
+      </div>
+      <div class="table-wrap toolbar">
+        <table><thead><tr><th>Date</th><th>Type</th><th>Learner</th></tr></thead><tbody id="movementRows"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "school-register-browser-data";
+    const today = new Date();
+    const isoToday = today.toISOString().slice(0, 10);
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"learners":[],"attendance":{},"rolls":[],"movements":[]}');
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    }
+    function classes() {
+      return [...new Set(state.learners.filter(l => l.active !== false).map(l => l.className).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+    }
+    function fillClassSelect(select) {
+      const previous = select.value;
+      const values = classes();
+      select.innerHTML = values.length
+        ? values.map(v => `<option>${escapeHtml(v)}</option>`).join("")
+        : '<option value="">Register learners first</option>';
+      if (values.includes(previous)) select.value = previous;
+    }
+
+    document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      button.classList.add("active");
+      document.getElementById(button.dataset.tab).classList.add("active");
+      refreshAll();
+    }));
+
+    const learnerForm = document.getElementById("learnerForm");
+    learnerForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const id = document.getElementById("learnerId").value;
+      const admission = document.getElementById("admission").value.trim();
+      const name = document.getElementById("learnerName").value.trim();
+      const learnerClass = document.getElementById("learnerClass").value.trim();
+      const gender = document.getElementById("gender").value;
+      if (!admission || !name || !learnerClass) return;
+      if (state.learners.some(l => l.id !== id && l.active !== false && l.admission === admission)) {
+        alert("That admission number already exists.");
+        return;
       }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
+      if (id) Object.assign(state.learners.find(l => l.id === id), { admission, name, className: learnerClass, gender });
+      else state.learners.push({ id: uid(), admission, name, className: learnerClass, gender, active: true });
+      save();
+      learnerForm.reset();
+      resetLearnerForm();
+      refreshAll();
+    });
+
+    function resetLearnerForm() {
+      document.getElementById("learnerId").value = "";
+      document.getElementById("learnerSubmit").textContent = "Register Learner";
+      document.getElementById("learnerCancel").hidden = true;
+    }
+    document.getElementById("learnerCancel").addEventListener("click", () => { learnerForm.reset(); resetLearnerForm(); });
+    document.getElementById("learnerSearch").addEventListener("input", renderLearners);
+
+    function renderLearners() {
+      const search = document.getElementById("learnerSearch").value.trim().toLowerCase();
+      const learners = state.learners.filter(l => l.active !== false && `${l.admission} ${l.name} ${l.className}`.toLowerCase().includes(search));
+      const rows = document.getElementById("learnerRows");
+      rows.innerHTML = learners.length ? learners.map(l => `
+        <tr>
+          <td>${escapeHtml(l.admission)}</td><td>${escapeHtml(l.name)}</td><td>${escapeHtml(l.className)}</td><td>${escapeHtml(l.gender)}</td>
+          <td><button class="secondary" onclick="editLearner('${l.id}')">Edit</button>
+          <button class="danger" onclick="archiveLearner('${l.id}')">Archive</button></td>
+        </tr>`).join("") : '<tr><td colspan="5" class="empty">No active learners found</td></tr>';
+    }
+    window.editLearner = id => {
+      const l = state.learners.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById("learnerId").value = l.id;
+      document.getElementById("admission").value = l.admission;
+      document.getElementById("learnerName").value = l.name;
+      document.getElementById("learnerClass").value = l.className;
+      document.getElementById("gender").value = l.gender || "";
+      document.getElementById("learnerSubmit").textContent = "Update Learner";
+      document.getElementById("learnerCancel").hidden = false;
+    };
+    window.archiveLearner = id => {
+      const l = state.learners.find(x => x.id === id);
+      if (l && confirm(`Archive ${l.name}?`)) {
+        l.active = false;
+        save();
+        refreshAll();
       }
-      main {
-        width: min(680px, calc(100% - 40px));
-        padding: 40px;
-        box-sizing: border-box;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 12px 40px rgba(23, 74, 139, 0.12);
-      }
-      h1 {
-        margin-top: 0;
-        color: #174a8b;
-      }
-      a {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 10px 14px;
-        color: white;
-        background: #174a8b;
-        border-radius: 8px;
-        text-decoration: none;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>School Register Management System</h1>
-      <p>
-        This project is an offline Windows desktop application built with
-        Python, PySide6 and SQLite. It cannot run directly in a browser.
-      </p>
-      <p>
-        Download the repository and run <strong>run.bat</strong> on Windows
-        to use the application.
-      </p>
-      <a href="https://github.com/auxiliatshuma11-cell/SchoolRegister">
-        View source on GitHub
-      </a>
-    </main>
-  </body>
+    };
+
+    document.getElementById("attendanceDate").value = isoToday;
+    document.getElementById("reportStart").value = isoToday;
+    document.getElementById("reportEnd").value = isoToday;
+    document.getElementById("movementDate").value = isoToday;
+    document.getElementById("rollYear").value = today.getFullYear();
+
+    function attendanceKey(className, date) { return `${className}|${date}`; }
+    function attendanceStatuses() { return state.attendance[attendanceKey(document.getElementById("attendanceClass").value, document.getElementById("attendanceDate").value)] || {}; }
+    function renderAttendance() {
+      const className = document.getElementById("attendanceClass").value;
+      const rows = document.getElementById("attendanceRows");
+      if (!className) { rows.innerHTML = '<tr><td colspan="3" class="empty">Register learners first</td></tr>'; renderAttendanceSummary(); return; }
+      const statuses = attendanceStatuses();
+      const learners = state.learners.filter(l => l.active !== false && l.className === className);
+      const filter = document.getElementById("statusFilter").value;
+      const filtered = learners.filter(l => filter === "All" || (statuses[l.id] || "Unmarked") === filter);
+      rows.innerHTML = filtered.length ? filtered.map(l => {
+        const status = statuses[l.id] || "Unmarked";
+        return `<tr class="${status.toLowerCase()}"><td>${escapeHtml(l.admission)}</td><td>${escapeHtml(l.name)}</td>
+          <td><select onchange="setStatus('${l.id}', this.value)">
+            ${["Unmarked","Present","Absent","Late","Excused"].map(v => `<option${status === v ? " selected" : ""}>${v}</option>`).join("")}
+          </select></td></tr>`;
+      }).join("") : '<tr><td colspan="3" class="empty">No children match this filter</td></tr>';
+      renderAttendanceSummary();
+    }
+    window.setStatus = (id, status) => {
+      const key = attendanceKey(document.getElementById("attendanceClass").value, document.getElementById("attendanceDate").value);
+      state.attendance[key] ||= {};
+      state.attendance[key][id] = status;
+      save();
+      renderAttendance();
+    };
+    function renderAttendanceSummary() {
+      const learners = state.learners.filter(l => l.active !== false && l.className === document.getElementById("attendanceClass").value);
+      const statuses = attendanceStatuses();
+      const counts = { Present:0, Absent:0, Late:0, Excused:0, Unmarked:0 };
+      learners.forEach(l => counts[statuses[l.id] || "Unmarked"]++);
+      document.getElementById("attendanceSummary").innerHTML = Object.entries(counts).map(([name, count]) =>
+        `<div class="metric ${name.toLowerCase()}"><span>${name}</span><strong>${count}</strong></div>`).join("");
+    }
+    document.getElementById("attendanceClass").addEventListener("change", renderAttendance);
+    document.getElementById("attendanceDate").addEventListener("change", renderAttendance);
+    document.getElementById("statusFilter").addEventListener("change", renderAttendance);
+    document.getElementById("markAllPresent").addEventListener("click", () => {
+      const className = document.getElementById("attendanceClass").value;
+      if (!className) return;
+      const key = attendanceKey(className, document.getElementById("attendanceDate").value);
+      state.attendance[key] ||= {};
+      state.learners.filter(l => l.active !== false && l.className === className).forEach(l => state.attendance[key][l.id] = "Present");
+      save();
+      renderAttendance();
+    });
+    document.getElementById("saveAttendance").addEventListener("click", () => alert("Attendance saved on this device."));
+
+    function renderReports() {
+      const className = document.getElementById("reportClass").value;
+      const start = document.getElementById("reportStart").value;
+      const end = document.getElementById("reportEnd").value;
+      const learners = state.learners.filter(l => l.active !== false && l.className === className);
+      let present = 0, absent = 0, late = 0, excused = 0, marked = 0;
+      const reportRows = learners.map(l => {
+        const counts = { Present:0, Absent:0, Late:0, Excused:0 };
+        Object.entries(state.attendance).forEach(([key, statuses]) => {
+          const [keyClass, date] = key.split("|");
+          if (keyClass === className && date >= start && date <= end) {
+            const status = statuses[l.id];
+            if (Object.prototype.hasOwnProperty.call(counts, status)) counts[status]++;
+          }
+        });
+        present += counts.Present; absent += counts.Absent; late += counts.Late; excused += counts.Excused;
+        const childMarked = counts.Present + counts.Absent + counts.Late + counts.Excused;
+        marked += childMarked;
+        const opportunities = counts.Present + counts.Absent + counts.Late;
+        const rate = opportunities ? ((counts.Present + counts.Late) / opportunities * 100).toFixed(2) : "0.00";
+        return [l.admission, l.name, counts.Present, counts.Absent, counts.Late, counts.Excused, childMarked, `${rate}%`];
+      });
+      const opportunities = present + absent + late;
+      const classRate = opportunities ? ((present + late) / opportunities * 100).toFixed(2) : "0.00";
+      document.getElementById("reportSummary").innerHTML =
+        `<div class="metric"><span>Learners</span><strong>${learners.length}</strong></div>
+         <div class="metric present"><span>Present</span><strong>${present}</strong></div>
+         <div class="metric absent"><span>Absent</span><strong>${absent}</strong></div>
+         <div class="metric"><span>Marked learner-days</span><strong>${marked}</strong></div>
+         <div class="metric"><span>Attendance rate</span><strong>${classRate}%</strong></div>`;
+      document.getElementById("reportRows").innerHTML = reportRows.length ? reportRows.map(r =>
+        `<tr>${r.map(v => `<td>${escapeHtml(v)}</td>`).join("")}</tr>`).join("") : '<tr><td colspan="8" class="empty">No learners in this class</td></tr>';
+    }
+    ["reportClass","reportStart","reportEnd"].forEach(id => document.getElementById(id).addEventListener("change", renderReports));
+    document.getElementById("exportReport").addEventListener("click", () => {
+      const headers = ["Admission Number","Full Name","Present","Absent","Late","Excused","Marked Days","Attendance Percentage"];
+      const tableRows = [...document.querySelectorAll("#reportRows tr")].filter(r => r.cells.length === 8).map(r => [...r.cells].map(c => c.textContent));
+      if (!tableRows.length) return alert("There is no report data to export.");
+      const csv = [headers, ...tableRows].map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      link.download = "attendance_report.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    function rollKey() {
+      return `${document.getElementById("rollClass").value}|${document.getElementById("rollTerm").value}|${document.getElementById("rollYear").value}`;
+    }
+    function renderRoll() {
+      const key = rollKey();
+      const roll = state.rolls.find(r => r.key === key);
+      document.getElementById("openingRoll").value = roll?.opening || 0;
+      const year = Number(document.getElementById("rollYear").value);
+      const term = document.getElementById("rollTerm").value;
+      const ranges = {
+        "Term 1": [`${year}-01-01`, `${year}-04-30`],
+        "Term 2": [`${year}-05-01`, `${year}-08-31`],
+        "Term 3": [`${year}-09-01`, `${year}-12-31`],
+        "Full Year": [`${year}-01-01`, `${year}-12-31`]
+      };
+      const [start, end] = ranges[term];
+      const className = document.getElementById("rollClass").value;
+      const movements = state.movements.filter(m => m.className === className && m.date >= start && m.date <= end);
+      const admissions = movements.filter(m => m.type === "Admission").length;
+      const withdrawals = movements.filter(m => m.type === "Withdrawal").length;
+      const opening = roll?.opening || 0;
+      document.getElementById("rollSummary").innerHTML =
+        `<div class="metric"><span>Opening roll</span><strong>${opening}</strong></div>
+         <div class="metric present"><span>Admissions</span><strong>${admissions}</strong></div>
+         <div class="metric absent"><span>Withdrawals</span><strong>${withdrawals}</strong></div>
+         <div class="metric"><span>Closing roll</span><strong>${opening + admissions - withdrawals}</strong></div>`;
+      document.getElementById("movementRows").innerHTML = movements.length ? movements.slice().reverse().map(m =>
+        `<tr><td>${escapeHtml(m.date)}</td><td>${escapeHtml(m.type)}</td><td>${escapeHtml(m.name)}</td></tr>`).join("") :
+        '<tr><td colspan="3" class="empty">No movements recorded</td></tr>';
+    }
+    document.getElementById("saveOpening").addEventListener("click", () => {
+      if (!document.getElementById("rollClass").value) return alert("Register a learner in a class first.");
+      const key = rollKey();
+      let roll = state.rolls.find(r => r.key === key);
+      if (roll) roll.opening = Number(document.getElementById("openingRoll").value);
+      else state.rolls.push({ key, opening: Number(document.getElementById("openingRoll").value) });
+      save();
+      renderRoll();
+    });
+    document.getElementById("recordMovement").addEventListener("click", () => {
+      const className = document.getElementById("rollClass").value;
+      const name = document.getElementById("movementName").value.trim();
+      if (!className || !name) return alert("Choose a class and enter a learner name.");
+      state.movements.push({
+        className,
+        date: document.getElementById("movementDate").value,
+        type: document.getElementById("movementType").value,
+        name
+      });
+      document.getElementById("movementName").value = "";
+      save();
+      renderRoll();
+    });
+    ["rollClass","rollTerm","rollYear"].forEach(id => document.getElementById(id).addEventListener("change", renderRoll));
+
+    function refreshAll() {
+      renderLearners();
+      ["attendanceClass","reportClass","rollClass"].forEach(id => fillClassSelect(document.getElementById(id)));
+      renderAttendance();
+      renderReports();
+      renderRoll();
+    }
+    refreshAll();
+  </script>
+</body>
 </html>

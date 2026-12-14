@@ -19,6 +19,8 @@ class SchoolRollWindow(QDialog):
         self.resize(1000, 700)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 20)
+        layout.setSpacing(12)
 
         title = QLabel(
             "School Roll: Opening Roll, Admissions and Withdrawals"
@@ -116,6 +118,10 @@ class SchoolRollWindow(QDialog):
         layout.addWidget(self.balance_label)
 
         self.table = QTableWidget(0, 5)
+        self.table.setAlternatingRowColors(True)
+        self.table.setSelectionBehavior(
+            self.table.SelectionBehavior.SelectRows
+        )
         self.table.setHorizontalHeaderLabels([
             "Date", "Type", "Learner",
             "Admission No.", "Notes"

@@ -16,6 +16,7 @@ from database import (
 from attendance import AttendanceWindow
 from reports import ReportsWindow
 from school_roll import SchoolRollWindow
+from ui_theme import APP_STYLESHEET
 
 
 class LearnersTab(QWidget):
@@ -24,6 +25,8 @@ class LearnersTab(QWidget):
         self.editing_id = None
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 20)
+        layout.setSpacing(12)
 
         heading = QLabel("Learner Management")
         heading.setStyleSheet(
@@ -90,6 +93,10 @@ class LearnersTab(QWidget):
         layout.addLayout(search_row)
 
         self.table = QTableWidget(0, 5)
+        self.table.setAlternatingRowColors(True)
+        self.table.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
         self.table.setHorizontalHeaderLabels([
             "ID", "Admission No.", "Full Name", "Class", "Gender"
         ])
@@ -252,25 +259,21 @@ class SchoolRegisterApp(QMainWindow):
 
         self.setWindowTitle("School Register Management System")
         self.resize(1200, 780)
-
-        self.setStyleSheet("""
-            QWidget { font-size: 13px; }
-            QPushButton { padding: 8px 12px; }
-            QLineEdit, QComboBox, QDateEdit, QSpinBox {
-                padding: 5px;
-            }
-            QTableWidget { gridline-color: #d8e0ea; }
-        """)
+        self.setStyleSheet(APP_STYLESHEET)
 
         tabs = QTabWidget()
+        tabs.setDocumentMode(True)
 
         self.learners_tab = LearnersTab()
         tabs.addTab(self.learners_tab, "Learners")
 
         attendance_tab = QWidget()
         attendance_layout = QVBoxLayout(attendance_tab)
+        attendance_layout.setContentsMargins(28, 28, 28, 28)
+        attendance_layout.setSpacing(12)
         attendance_layout.addWidget(QLabel(
-            "Open the daily register to mark attendance for a class and date."
+            "<b style='font-size:18px; color:#174A8B'>Daily Attendance</b>"
+            "<br><span style='color:#66788a'>Select a class and date to see children who are present or absent.</span>"
         ))
 
         attendance_button = QPushButton("Open Daily Attendance")
@@ -281,8 +284,11 @@ class SchoolRegisterApp(QMainWindow):
 
         reports_tab = QWidget()
         reports_layout = QVBoxLayout(reports_tab)
+        reports_layout.setContentsMargins(28, 28, 28, 28)
+        reports_layout.setSpacing(12)
         reports_layout.addWidget(QLabel(
-            "Create attendance summaries and export them to CSV."
+            "<b style='font-size:18px; color:#174A8B'>Attendance Reports</b>"
+            "<br><span style='color:#66788a'>Review summaries and export attendance to CSV.</span>"
         ))
 
         reports_button = QPushButton("Open Attendance Reports")
@@ -293,8 +299,11 @@ class SchoolRegisterApp(QMainWindow):
 
         roll_tab = QWidget()
         roll_layout = QVBoxLayout(roll_tab)
+        roll_layout.setContentsMargins(28, 28, 28, 28)
+        roll_layout.setSpacing(12)
         roll_layout.addWidget(QLabel(
-            "Record opening roll, admissions and withdrawals."
+            "<b style='font-size:18px; color:#174A8B'>School Roll</b>"
+            "<br><span style='color:#66788a'>Manage opening roll, admissions and withdrawals.</span>"
         ))
 
         roll_button = QPushButton("Open School Roll")
@@ -321,6 +330,7 @@ class SchoolRegisterApp(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setStyleSheet(APP_STYLESHEET)
     window = SchoolRegisterApp()
     window.show()
     sys.exit(app.exec())

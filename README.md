@@ -30,6 +30,13 @@ on Vercel. The repository includes a small `index.html` page so Vercel serves
 a valid root page instead of a 404. A browser version requires rebuilding the
 user interface and database access for a web framework.
 
+## GitHub Pages
+
+The repository includes a working browser interface in `index.html`. The
+GitHub Actions workflow automatically deploys it to GitHub Pages after a push
+to `main`. It uses browser local storage for demonstrations and does not
+connect to the desktop application's SQLite database.
+
 ## Important notes
 
 - Back up school_register.db before changing application files.

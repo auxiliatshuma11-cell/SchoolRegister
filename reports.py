@@ -21,6 +21,8 @@ class ReportsWindow(QDialog):
         self.last_rows = []
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 20)
+        layout.setSpacing(12)
 
         # Title
         title = QLabel("School Attendance Reports")
@@ -99,6 +101,7 @@ class ReportsWindow(QDialog):
 
         # Individual learner table
         self.table = QTableWidget(0, 8)
+        self.table.setAlternatingRowColors(True)
         self.table.setHorizontalHeaderLabels([
             "Admission No.",
             "Full Name",
